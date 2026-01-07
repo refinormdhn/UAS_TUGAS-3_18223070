@@ -15,7 +15,7 @@ SiskamLinked adalah aplikasi React untuk **pelapor** yang menyediakan:
 
 Aplikasi ini mengintegrasikan **2 microservice** yang berjalan independen:
 
-| Service | Deskripsi | Port | Developer |
+| Service | Deskripsi | NIM | Developer |
 |---------|-----------|------|-----------|
 | **Incident Service** | Manajemen laporan kejadian/incident dari warga | 18223070 | Muhammad Refino Ramadhan |
 | **Patrol Service** | Manajemen petugas keamanan, autentikasi, dan data petugas aktif | 18223066 | Nazwan Siddqi Muttaqin |
@@ -172,7 +172,3 @@ src/
 |-----|------|---------|
 | 18223070 | Muhammad Refino Ramadhan | **Incident Service** |
 | 18223066 | Nazwan Siddqi Muttaqin | **Patrol Service** |
-
----
-
-**SiskamLinked** - Sistem Keamanan Lingkungan Terintegrasi © 2026

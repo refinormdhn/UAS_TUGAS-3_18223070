@@ -44,14 +44,12 @@ export default function Report() {
     
     const locationLower = incidentLocation.toLowerCase();
 
-    // Try exact match first
     const sameLocation = officers.find(o => 
       o.location?.toLowerCase().includes(locationLower) || 
       locationLower.includes(o.location?.toLowerCase() || '')
     );
     if (sameLocation) return sameLocation;
 
-    // Try partial match
     const locationParts = locationLower.split(/[\s,]+/);
     for (const part of locationParts) {
       if (part.length < 2) continue;
@@ -59,7 +57,6 @@ export default function Report() {
       if (match) return match;
     }
 
-    // Return first available officer
     return officers[0];
   };
 
@@ -69,10 +66,8 @@ export default function Report() {
     setNearestOfficer(null)
     
     try {
-      // Find nearest officer before creating incident
       const nearest = findNearestOfficer(form.location);
       
-      // Create incident with assigned officer
       const incidentData = {
         ...form,
         assigned_officer_id: nearest?.id || null,
@@ -99,9 +94,7 @@ export default function Report() {
         <div className="container mx-auto px-4 max-w-7xl">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             
-            {/* Form Laporan - Left Side */}
             <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden flex flex-col">
-            {/* Header Card */}
             <div className="bg-red-600 px-6 py-4 flex items-center gap-3">
               <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
@@ -112,7 +105,6 @@ export default function Report() {
               </div>
             </div>
 
-            {/* Form */}
             <form onSubmit={handleSubmit} className="p-6 space-y-4 flex-1 flex flex-col">
               {msg && (
                 <div className={`p-3 rounded-lg text-sm font-medium ${
@@ -227,9 +219,7 @@ export default function Report() {
             </form>
           </div>
 
-          {/* Officer List Section - Right Side */}
           <div className="space-y-4 h-fit">
-            {/* Petugas Aktif Berpatroli Card */}
             <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden h-fit">
               <div className="bg-green-600 px-4 py-3 flex items-center justify-between">
                 <h3 className="font-bold text-white">Petugas Aktif</h3>
@@ -290,11 +280,9 @@ export default function Report() {
               </div>
             </div>
 
-            {/* Microservices Status Card */}
             <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-4">
               <h3 className="font-bold text-gray-900 mb-3">Microservices</h3>
               <div className="space-y-3">
-                {/* Incident Service Status */}
                 <div className="flex items-center justify-between p-3 bg-green-50 rounded-lg border border-green-100">
                   <div className="flex items-center gap-2">
                     <span className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></span>
@@ -302,7 +290,6 @@ export default function Report() {
                   </div>
                   <span className="text-xs text-green-600 font-medium">Active</span>
                 </div>
-                {/* Patrol Service Status */}
                 <div className="flex items-center justify-between p-3 bg-green-50 rounded-lg border border-green-100">
                   <div className="flex items-center gap-2">
                     <span className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></span>

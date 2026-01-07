@@ -9,11 +9,9 @@ export default function Home() {
   useEffect(() => {
     let mounted = true
     
-    // Check if user is logged in
     const token = getToken()
     setIsLoggedIn(!!token)
     
-    // Only fetch if logged in
     if (token) {
       const fetchOfficers = async () => {
         try {
@@ -49,7 +47,6 @@ export default function Home() {
             Lapor kejadian dan pantau keamanan lingkungan secara real-time
           </p>
 
-          {/* Real-time Info Banner */}
           <div className="mb-8">
             {error ? (
               <div className="inline-flex items-center gap-2 bg-yellow-500/20 backdrop-blur-sm border border-yellow-400/30 text-yellow-100 px-5 py-3 rounded-xl">
@@ -80,7 +77,6 @@ export default function Home() {
             )}
           </div>
 
-          {/* CTA Button with Red Background */}
           <div className="bg-red-600/20 border border-red-400/30 backdrop-blur-sm rounded-2xl p-8 mt-10">
             <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
               <div className="flex-1 text-left sm:text-center">
