@@ -10,6 +10,7 @@ export default function Report() {
   const [loading, setLoading] = useState(false)
   const [officers, setOfficers] = useState([])
   const [loadingOfficers, setLoadingOfficers] = useState(true)
+  const [nearestOfficer, setNearestOfficer] = useState(null)
 
   useEffect(() => {
     const token = getToken()
@@ -38,12 +39,51 @@ export default function Report() {
     navigate('/login')
   }
 
+  const findNearestOfficer = (incidentLocation) => {
+    if (!officers.length) return null;
+    
+    const locationLower = incidentLocation.toLowerCase();
+
+    // Try exact match first
+    const sameLocation = officers.find(o => 
+      o.location?.toLowerCase().includes(locationLower) || 
+      locationLower.includes(o.location?.toLowerCase() || '')
+    );
+    if (sameLocation) return sameLocation;
+
+    // Try partial match
+    const locationParts = locationLower.split(/[\s,]+/);
+    for (const part of locationParts) {
+      if (part.length < 2) continue;
+      const match = officers.find(o => o.location?.toLowerCase().includes(part));
+      if (match) return match;
+    }
+
+    // Return first available officer
+    return officers[0];
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault()
     setLoading(true)
+    setNearestOfficer(null)
+    
     try {
-      await api.createIncident(form)
-      setMsg('✅ Laporan terkirim!')
+      // Find nearest officer before creating incident
+      const nearest = findNearestOfficer(form.location);
+      
+      // Create incident with assigned officer
+      const incidentData = {
+        ...form,
+        assigned_officer_id: nearest?.id || null,
+        assigned_officer_name: nearest?.name || null,
+        assigned_officer_phone: nearest?.phone_number || null,
+      };
+      
+      await api.createIncident(incidentData);
+      
+      setNearestOfficer(nearest);
+      setMsg('✅ Laporan berhasil dikirim! Petugas telah ditugaskan.')
       setForm({ reporter_name: '', location: '', incident_type: 'Theft', description: '' })
     } catch (err) {
       setMsg('❌ Gagal kirim laporan.')
@@ -81,6 +121,43 @@ export default function Report() {
                     : 'bg-red-50 border border-red-200 text-red-700'
                 }`}>
                   {msg}
+                </div>
+              )}
+
+              {nearestOfficer && (
+                <div className="p-4 bg-blue-50 border border-blue-200 rounded-lg">
+                  <h4 className="font-bold text-blue-900 mb-3 flex items-center gap-2">
+                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                    </svg>
+                    Petugas yang Ditugaskan
+                  </h4>
+                  <div className="bg-white rounded-lg p-3 space-y-2">
+                    <p className="font-semibold text-gray-900 text-lg">{nearestOfficer.name}</p>
+                    {nearestOfficer.position && (
+                      <p className="text-sm text-gray-600">{nearestOfficer.position}</p>
+                    )}
+                    {nearestOfficer.location && (
+                      <p className="text-sm text-gray-600 flex items-center gap-1.5">
+                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                        </svg>
+                        Lokasi: {nearestOfficer.location}
+                      </p>
+                    )}
+                    {nearestOfficer.phone_number && (
+                      <a 
+                        href={`tel:${nearestOfficer.phone_number}`}
+                        className="inline-flex items-center justify-center gap-2 bg-blue-600 text-white px-4 py-2.5 rounded-lg font-semibold hover:bg-blue-700 transition w-full mt-2"
+                      >
+                        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
+                        </svg>
+                        Hubungi: {nearestOfficer.phone_number}
+                      </a>
+                    )}
+                  </div>
                 </div>
               )}
               
@@ -182,26 +259,29 @@ export default function Report() {
                           <p className="font-semibold text-gray-900 text-base truncate">{off.name}</p>
                           {off.position && <p className="text-sm text-gray-600">{off.position}</p>}
                         </div>
-                        <svg className="w-5 h-5 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <svg className="w-5 h-5 text-green-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                         </svg>
                       </div>
-                      {off.phone_number && (
-                        <p className="text-sm text-gray-600 mt-2 flex items-center gap-1.5">
-                          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
-                          </svg>
-                          {off.phone_number}
-                        </p>
-                      )}
                       {off.location && (
-                        <p className="text-sm text-blue-600 mt-1 flex items-center gap-1.5">
-                          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <p className="text-sm text-blue-600 mt-2 flex items-center gap-1.5">
+                          <svg className="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
                           </svg>
                           {off.location}
                         </p>
+                      )}
+                      {off.phone_number && (
+                        <a 
+                          href={`tel:${off.phone_number}`}
+                          className="flex items-center gap-2 text-sm text-white bg-green-600 hover:bg-green-700 transition mt-3 px-3 py-2 rounded-lg font-medium"
+                        >
+                          <svg className="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
+                          </svg>
+                          {off.phone_number}
+                        </a>
                       )}
                     </li>
                   ))}
