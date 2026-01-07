@@ -123,6 +123,7 @@ src/
 | POST | `/incidents` | Buat laporan baru dengan petugas yang ditugaskan |
 | GET | `/incidents` | Get semua laporan kejadian |
 | PUT | `/incidents/:id` | Update status atau assign petugas ke laporan |
+
 **Data yang Disimpan:**
 ```javascript
 {
